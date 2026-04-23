@@ -17,28 +17,21 @@ class Address(dict):
         Returns a tuple representing the location of the address in a
         GIS coords format, i.e. (longitude, latitude).
         """
-        x, y = ("lat", "lng") if self.order == "lat" else ("lng", "lat")
-        try:
-            return self["location"][x], self["location"][y]
-        except KeyError:
-            return None
+        pass
 
     @property
     def accuracy(self):
         """
         Returns the accuracy integer or None of the geocoded address.
         """
-        try:
-            return self["accuracy"]
-        except KeyError:
-            return None
+        pass
 
     @property
     def formatted_address(self):
         """
         Returns a list of formatted addresses from the Location list
         """
-        return self.get("formatted_address", "")
+        pass
 
 
 class Location(dict):
@@ -65,44 +58,31 @@ class Location(dict):
         Returns a tuple representing the location of the first result in a
         GIS coords format, i.e. (longitude, latitude).
         """
-        return self.best_match.coords
+        pass
 
     @property
     def accuracy(self):
         """
         Returns the accuracy integer or None of the geocoded address.
         """
-        return self.best_match.accuracy
+        pass
 
     @property
     def formatted_address(self):
         """
         Returns a list of formatted addresses from the Location list
         """
-        return self.best_match.formatted_address
+        pass
 
 
 class LocationCollectionUtils:
     @classmethod
     def extract_coords_key(cls, item):
-        try:
-            coord1, coord2 = float(item[0]), float(item[1])
-        except IndexError:
-            raise ValueError("Two values are required for a coordinate pair")
-        except ValueError:
-            raise ValueError("Only float or float-coercable values can be passed")
-
-        return "{0},{1}".format(coord1, coord2)
+        pass
 
     @classmethod
     def get_lookup_key(cls, item):
-        if isinstance(item, tuple):
-            key = cls.extract_coords_key(item)
-        elif isinstance(item, dict):
-            key = json.dumps(item)
-        else:
-            key = item
-        return key
+        pass
 
 
 class LocationCollection(list):
@@ -146,25 +126,21 @@ class LocationCollection(list):
         """
         Returns an individual Location by query lookup, e.g. address, components dict, or point.
         """
-        key = LocationCollectionUtils.get_lookup_key(key)
-        try:
-            return self[self.lookups[key]]
-        except KeyError:
-            return default
+        pass
 
     @property
     def coords(self):
         """
         Returns a list of tuples for the best matched coordinates.
         """
-        return [item.coords for item in self]
+        pass
 
     @property
     def formatted_addresses(self):
         """
         Returns a list of formatted addresses from the Location list
         """
-        return [item.formatted_address for item in self]
+        pass
 
 
 class LocationCollectionDict(dict):
@@ -207,21 +183,18 @@ class LocationCollectionDict(dict):
         """
         Returns an individual Location by query lookup, e.g. address, components dict, or point.
         """
-        key = LocationCollectionUtils.get_lookup_key(key)
-        if key in self.lookups:
-            key = self.lookups[key]
-        return super().get(key, default)
+        pass
 
     @property
     def coords(self):
         """
         Returns a dict of tuples for the best matched coordinates.
         """
-        return {k: v.coords for k, v in self.items()}
+        pass
 
     @property
     def formatted_addresses(self):
         """
         Returns a dict of formatted addresses from the Location list
         """
-        return {k: v.formatted_address for k, v in self.items()}
+        pass

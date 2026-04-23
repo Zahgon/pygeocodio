@@ -16,19 +16,7 @@ def error_response(response):
     """
     Raises errors matching the response code
     """
-    if response.status_code >= 500:
-        raise exceptions.GeocodioServerError
-
-    elif response.status_code == 403:
-        raise exceptions.GeocodioAuthError
-
-    elif response.status_code == 422:
-        raise exceptions.GeocodioDataError(response.json()["error"])
-
-    else:
-        raise exceptions.GeocodioError(
-            "Unknown service error (HTTP {0})".format(response.status_code)
-        )
+    pass
 
 
 def json_points(points):
@@ -112,14 +100,7 @@ class GeocodioClient(object):
 
     @staticmethod
     def _parse_curr_api_version(api_url):
-        try:
-            resp = requests.get(api_url)
-            result = resp.json()
-            # Parses version from string: "... vX.Y.Z" -> "X.Y"
-            match = re.search(r"(v\d+.\d+)", result["description"])
-            return match and match.group()[1:]
-        except Exception:
-            return None
+        pass
 
     def _req(self, method="get", verb=None, headers={}, params={}, data={}):
         """
@@ -127,18 +108,7 @@ class GeocodioClient(object):
 
         :return: a Response object based on the specified method and request values.
         """
-        url = self.BASE_URL.format(verb=verb)
-        request_headers = {"content-type": "application/json"}
-        request_params = {"api_key": self.API_KEY}
-        request_headers.update(headers)
-        request_params.update(params)
-        return getattr(requests, method)(
-            url,
-            params=request_params,
-            headers=request_headers,
-            data=data,
-            timeout=self.timeout,
-        )
+        pass
 
     def parse(self, address):
         """
@@ -158,35 +128,14 @@ class GeocodioClient(object):
             "formatted_address": "1600 Pennsylvania Ave, Washington DC"
         }
         """
-        response = self._req(verb="parse", params={"q": address})
-        if response.status_code != 200:
-            return error_response(response)
-
-        return Address(response.json())
+        pass
 
     def batch_geocode(self, addresses, **kwargs):
         """
         Returns an Address dictionary with the components of the queried
         address. Accepts either a list or dictionary of addresses
         """
-        fields = ",".join(kwargs.pop("fields", []))
-        limit = kwargs.pop("limit", 0)
-        response = self._req(
-            "post",
-            verb="geocode",
-            params={"fields": fields, "limit": limit},
-            data=json.dumps(addresses),
-        )
-        if response.status_code != 200:
-            return error_response(response)
-
-        results = response.json()["results"]
-        if isinstance(results, list):
-            return LocationCollection(results)
-        elif isinstance(results, dict):
-            return LocationCollectionDict(results)
-        else:
-            raise Exception("Error: Unknown API change")
+        pass
 
     def geocode_address(self, address=None, components=None, **kwargs):
         """
@@ -242,18 +191,7 @@ class GeocodioClient(object):
             ]
         }
         """
-        fields = ",".join(kwargs.pop("fields", []))
-        limit = kwargs.pop("limit", 0)
-        params = {"fields": fields, "limit": limit}
-        if address is not None:
-            params["q"] = address
-        else:
-            params.update(components)
-        response = self._req(verb="geocode", params=params)
-        if response.status_code != 200:
-            return error_response(response)
-
-        return Location(response.json())
+        pass
 
     def geocode(self, address_data=None, components_data=None, **kwargs):
         """
@@ -263,61 +201,20 @@ class GeocodioClient(object):
 
         Provides a single point of access for end users.
         """
-        if (address_data is not None) == (components_data is not None):
-            return None
-
-        use_components = components_data is not None and address_data is None
-        param_data = components_data if use_components else address_data
-
-        use_batch = (
-            isinstance(param_data, list)
-            or (not use_components and isinstance(param_data, dict))
-            or (
-                use_components
-                and isinstance(param_data, dict)
-                and all(isinstance(c, dict) for c in param_data.values())
-            )
-        )
-        if use_batch:
-            return self.batch_geocode(param_data, **kwargs)
-        else:
-            param_key = "components" if use_components else "address"
-            kwargs.update({param_key: param_data})
-            return self.geocode_address(**kwargs)
+        pass
 
     def reverse_point(self, latitude, longitude, **kwargs):
         """
         Method for identifying an address from a geographic point
         """
-        fields = ",".join(kwargs.pop("fields", []))
-        point_param = "{0},{1}".format(latitude, longitude)
-        response = self._req(
-            verb="reverse", params={"q": point_param, "fields": fields}
-        )
-        if response.status_code != 200:
-            return error_response(response)
-
-        return Location(response.json())
+        pass
 
     def batch_reverse(self, points, **kwargs):
         """
         Method for identifying the addresses from a list of lat/lng tuples
         or dict mapping of arbitrary keys to lat/lng tuples
         """
-        fields = ",".join(kwargs.pop("fields", []))
-        response = self._req(
-            "post", verb="reverse", params={"fields": fields}, data=json_points(points)
-        )
-        if response.status_code != 200:
-            return error_response(response)
-
-        results = response.json()["results"]
-        if isinstance(results, list):
-            return LocationCollection(results)
-        elif isinstance(results, dict):
-            return LocationCollectionDict(results)
-        else:
-            raise Exception("Error: Unknown API change")
+        pass
 
     def reverse(self, points, **kwargs):
         """
@@ -332,11 +229,4 @@ class GeocodioClient(object):
         >>> single_location = reverse((40, -19))
 
         """
-        if isinstance(points, list) or isinstance(points, dict):
-            return self.batch_reverse(points, **kwargs)
-
-        if self.order == "lat":
-            x, y = points
-        else:
-            y, x = points
-        return self.reverse_point(x, y, **kwargs)
+        pass
